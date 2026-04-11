@@ -173,12 +173,15 @@ const removeTracksFromPlaylist: tool<{
     const { playlistId, trackIds, snapshotId } = args;
 
     try {
-      const tracks = trackIds.map((id) => ({ uri: `spotify:track:${id}` }));
+      // Feb 2026 migration: DELETE /playlists/{id}/items expects
+      // { items: [{uri}] } — not the legacy { tracks: [{uri}] } shape,
+      // which now returns 400 "No uris provided".
+      const items = trackIds.map((id) => ({ uri: `spotify:track:${id}` }));
 
       await spotifyFetch(`/playlists/${playlistId}/items`, {
         method: 'DELETE',
         body: {
-          tracks,
+          items,
           ...(snapshotId ? { snapshot_id: snapshotId } : {}),
         },
       });
